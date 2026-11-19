@@ -56,8 +56,9 @@
       "handle": "filesystem"
     },
     {
-      "src": "/api/:path*",
-      "dest": "https://latex-resume-backend.onrender.com/api/:path*"
+      "src": "/api/(.*)",
+      "dest": "${BACKEND_URL}/api/$1",
+      "env": ["BACKEND_URL"]
     },
     {
       "src": "/editor",

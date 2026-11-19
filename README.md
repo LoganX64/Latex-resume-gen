@@ -172,7 +172,7 @@ latex-resume-gen/
 │   ├── scripts/prerender.mjs    # Puppeteer prerender for / and /404
 │   ├── Dockerfile               # Builds with pnpm build:fast
 │   ├── nginx.conf               # SPA fallback, API/WS proxy, security headers
-│   ├── vercel.json              # SPA routes, API rewrite, security headers
+│   ├── vercel.json              # SPA routes, env-driven API proxy, security headers
 │   ├── vite.config.ts           # React, Tailwind, Sentry, dev proxy
 │   ├── package.json
 │   └── tsconfig.json
@@ -592,7 +592,8 @@ Open `/admin/stats` and enter the backend `ADMIN_KEY`. The key is kept in `sessi
 - Output directory: `dist`
 - Required build-time env: `VITE_COMPILE_API_KEY`, `VITE_SENTRY_DSN` (if Sentry is enabled), and any optional `VITE_*` values
 - Required build-time env for Sentry source maps: `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`
-- `vercel.json` handles SPA routes, security headers, and rewrites `/api/:path*` to `https://latex-resume-backend.onrender.com/api/:path*`. Update that URL if the Render service changes.
+- `vercel.json` handles SPA routes, security headers, and proxies `/api/*` to `${BACKEND_URL}/api/*`.
+- Set `BACKEND_URL` (no trailing slash) in **Vercel → Project → Settings → Environment Variables** for Production and Preview. It is used only by Vercel routing, so it never enters the client bundle. Redeploy after changing it; if it is missing, the literal `${BACKEND_URL}` is used and API calls fail.
 - `robots.txt` disallows `/editor` and `/admin`; only `/` and `/404` are prerendered.
 
 If the frontend host does not proxy WebSockets, set `VITE_WS_URL` to the backend's `wss://` origin.
