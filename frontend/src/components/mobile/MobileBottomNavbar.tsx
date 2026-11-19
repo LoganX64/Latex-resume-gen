@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/Icon";
-import { faEye, faDownload, faHouse, faBookmark, faFloppyDisk } from "@/lib/icons";
+import {
+  faEye,
+  faDownload,
+  faHouse,
+  faBookmark,
+  faFloppyDisk,
+} from "@/lib/icons";
 import { Spinner } from "@/components/ui/spinner";
 import { useTheme } from "@/components/theme-provider";
 
@@ -14,13 +20,13 @@ interface MobileBottomNavbarProps {
 }
 
 const BTN_SIZE = 56;
-const VW       = 358;
-const BAR_H    = 64;
-const R_OUT    = 22;
-const CX       = VW / 2;
-const NR       = 32;
-const FR       = 14;
-const PAD_TOP  = 16;
+const VW = 358;
+const BAR_H = 64;
+const R_OUT = 22;
+const CX = VW / 2;
+const NR = 32;
+const FR = 14;
+const PAD_TOP = 16;
 
 const svgPath = [
   `M ${R_OUT} 0`,
@@ -51,7 +57,7 @@ export function MobileBottomNavbar({
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none select-none px-4 pb-3 safe-area-inset-bottom"
+      className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none select-none px-4 safe-area-inset-bottom"
       style={{ paddingTop: PAD_TOP }}
     >
       <div
@@ -121,7 +127,9 @@ export function MobileBottomNavbar({
           onClick={onHome}
           aria-label="Home"
           className={`flex items-center justify-center rounded-full focus:outline-none shadow-md active:opacity-80 transition-opacity ${
-            darkMode ? "text-sidebar-primary-foreground" : "text-[var(--primary-foreground)]"
+            darkMode
+              ? "text-sidebar-primary-foreground"
+              : "text-primary-foreground"
           }`}
           style={{
             width: BTN_SIZE,
@@ -144,7 +152,13 @@ interface NavTabProps {
   children: ReactNode;
 }
 
-function NavTab({ label, onClick, disabled, ariaLabel, children }: NavTabProps) {
+function NavTab({
+  label,
+  onClick,
+  disabled,
+  ariaLabel,
+  children,
+}: NavTabProps) {
   const { darkMode } = useTheme();
   return (
     <button

@@ -26,7 +26,12 @@ export function LanguagesForm({ indicatorIcon }: LanguagesFormProps = {}) {
   return (
     <div className="space-y-1.5">
       {languages.map((lang, index) => (
-        <AnimatedSectionChild index={index} key={lang.id} variant="plain" className="flex items-center gap-2">
+        <AnimatedSectionChild
+          index={index}
+          key={lang.id}
+          variant="plain"
+          className="flex items-center gap-2"
+        >
           <Input
             name="langName"
             autoComplete="off"
@@ -43,7 +48,7 @@ export function LanguagesForm({ indicatorIcon }: LanguagesFormProps = {}) {
           >
             <SelectTrigger
               indicatorIcon={indicatorIcon}
-              className="!h-10 sm:!h-7 text-base sm:text-xs flex-1 min-w-0"
+              className="h-10! sm:h-7! text-base sm:text-xs flex-1 min-w-0"
               aria-label="Proficiency level"
             >
               <SelectValue placeholder="Level" />

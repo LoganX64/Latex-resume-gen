@@ -147,7 +147,13 @@ export default function EditorV2Layout() {
       h: () => navigate("/"),
       "?": () => setShortcutsOpen(true),
     }),
-    [handleExportPdf, handleExportLatex, toggleDarkMode, openSaveDialog, navigate]
+    [
+      handleExportPdf,
+      handleExportLatex,
+      toggleDarkMode,
+      openSaveDialog,
+      navigate,
+    ],
   );
 
   useKeyboardShortcuts(shortcuts);
@@ -161,13 +167,10 @@ export default function EditorV2Layout() {
 
   const previewToolbarActions = (
     <>
-      <Select
-        value={templateId}
-        onValueChange={(v) => v && setTemplateId(v)}
-      >
+      <Select value={templateId} onValueChange={(v) => v && setTemplateId(v)}>
         <SelectTrigger
           indicatorIcon={faChevronDown}
-          className="text-xs sm:text-sm h-8 sm:h-9 px-2 py-1 gap-1 cursor-pointer min-w-[120px]"
+          className="text-xs sm:text-sm h-8 sm:h-9 px-2 py-1 gap-1 cursor-pointer min-w-30"
           aria-label="Select resume template"
         >
           <SelectValue />
@@ -277,61 +280,61 @@ export default function EditorV2Layout() {
           />
         </div>
       ) : (
-      <SidebarProvider
-        style={{ "--sidebar-width": "15rem" } as CSSProperties}
-      >
-        {!fullscreenPreview && (
-          <EditorSidebarV2
-            activeSection={activeSection}
-            onSectionClick={setActiveSection}
-            onSaveClick={openSaveDialog}
-          />
-        )}
-        <SidebarInset className="h-svh overflow-hidden bg-background">
-          <div
-            className={cn(
-              "grid h-full min-h-0",
-              fullscreenPreview
-                ? "grid-cols-1"
-                : "grid-cols-1 lg:grid-cols-2"
-            )}
-          >
-            {!fullscreenPreview && (
-              <EditorPaneV2
-                activeSection={activeSection}
-                isExportingPdf={isExportingPdf}
-                shortcutsOpen={shortcutsOpen}
-                onShortcutsOpenChange={setShortcutsOpen}
-                onSaveClick={openSaveDialog}
-                onClearResume={handleClearResume}
-                onLoadSample={handleLoadSample}
-                onExportPdf={() => handleExportPdf()}
-              />
-            )}
-            <section
+        <SidebarProvider
+          style={{ "--sidebar-width": "15rem" } as CSSProperties}
+        >
+          {!fullscreenPreview && (
+            <EditorSidebarV2
+              activeSection={activeSection}
+              onSectionClick={setActiveSection}
+              onSaveClick={openSaveDialog}
+            />
+          )}
+          <SidebarInset className="h-svh overflow-hidden bg-background">
+            <div
               className={cn(
-                "min-h-0 min-w-0 flex-col overflow-hidden",
+                "grid h-full min-h-0",
                 fullscreenPreview
-                  ? "flex h-full"
-                  : "hidden h-[calc(100%-8px)] rounded-l-xl border-l border-border lg:flex"
+                  ? "grid-cols-1"
+                  : "grid-cols-1 lg:grid-cols-2",
               )}
             >
-              <ResumePreviewV2
-                fullscreen={fullscreenPreview}
-                onToggleFullscreen={() =>
-                  setFullscreenPreview((value) => !value)
-                }
-                toolbarActions={previewToolbarActions}
-              />
-            </section>
-          </div>
-        </SidebarInset>
-        <ClearResumeGuide
-          open={clearGuideOpen}
-          onClose={closeClearGuide}
-          onAcknowledge={acknowledgeClearGuide}
-        />
-      </SidebarProvider>
+              {!fullscreenPreview && (
+                <EditorPaneV2
+                  activeSection={activeSection}
+                  isExportingPdf={isExportingPdf}
+                  shortcutsOpen={shortcutsOpen}
+                  onShortcutsOpenChange={setShortcutsOpen}
+                  onSaveClick={openSaveDialog}
+                  onClearResume={handleClearResume}
+                  onLoadSample={handleLoadSample}
+                  onExportPdf={() => handleExportPdf()}
+                />
+              )}
+              <section
+                className={cn(
+                  "min-h-0 min-w-0 flex-col overflow-hidden",
+                  fullscreenPreview
+                    ? "flex h-full"
+                    : "hidden h-[calc(100%-8px)] rounded-l-xl border-l border-border lg:flex",
+                )}
+              >
+                <ResumePreviewV2
+                  fullscreen={fullscreenPreview}
+                  onToggleFullscreen={() =>
+                    setFullscreenPreview((value) => !value)
+                  }
+                  toolbarActions={previewToolbarActions}
+                />
+              </section>
+            </div>
+          </SidebarInset>
+          <ClearResumeGuide
+            open={clearGuideOpen}
+            onClose={closeClearGuide}
+            onAcknowledge={acknowledgeClearGuide}
+          />
+        </SidebarProvider>
       )}
 
       <Button

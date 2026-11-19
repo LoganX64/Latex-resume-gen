@@ -103,7 +103,7 @@ const SortableSkillCategory = memo(function SortableSkillCategory({
             </Button>
           </div>
 
-          <div className="flex items-center gap-1 w-full sm:flex-1 min-w-0 sm:pl-0 pl-[22px]">
+          <div className="flex items-center gap-1 w-full sm:flex-1 min-w-0 sm:pl-0 pl-5.5">
             <Input
               name="newSkill"
               autoComplete="off"
@@ -133,7 +133,7 @@ const SortableSkillCategory = memo(function SortableSkillCategory({
           {category.skills.map((skill, sIndex) => (
             <span
               key={sIndex}
-              className="inline-flex max-w-[200px] min-w-0 items-center gap-1 rounded-md bg-secondary px-2 py-1 text-sm text-secondary-foreground sm:py-0.5 sm:text-xs"
+              className="inline-flex max-w-50 min-w-0 items-center gap-1 rounded-md bg-secondary px-2 py-1 text-sm text-secondary-foreground sm:py-0.5 sm:text-xs"
             >
               <span className="min-w-0 truncate">{skill}</span>
               <button
