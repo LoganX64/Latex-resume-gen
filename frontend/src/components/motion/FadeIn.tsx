@@ -16,8 +16,9 @@ export function FadeIn({ children, delay = 0, y = 12, className, as = "div", alw
   const reduce = useIsMotionDisabled();
   const MotionTag = useMemo(() => m(as), [as]);
   if (reduce) {
-    const Plain = as;
-    return <Plain className={className}>{children}</Plain>;
+    // Keep the same motion wrapper so toggling reduced motion (e.g. when
+    // crossing the mobile breakpoint) does not remount children.
+    return <MotionTag className={className}>{children}</MotionTag>;
   }
   if (alwaysAnimate) {
     return (

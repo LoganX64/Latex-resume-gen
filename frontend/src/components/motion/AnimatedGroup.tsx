@@ -130,9 +130,16 @@ export function AnimatedGroup({
     [asChild],
   );
 
+  const renderedChildren = Children.map(children, (child, index) => (
+    <Child key={index} variants={itemVariants}>
+      {child}
+    </Child>
+  ));
+
   if (reduce) {
-    const Plain = as as ElementType;
-    return <Plain className={className}>{children}</Plain>;
+    // Keep the same wrapper types so toggling reduced motion (e.g. when
+    // crossing the mobile breakpoint) does not remount children.
+    return <Container className={className}>{renderedChildren}</Container>;
   }
 
   const initial = { initial: "hidden" } as const;
@@ -140,12 +147,6 @@ export function AnimatedGroup({
     triggerOn === "mount"
       ? { ...initial, animate: "visible" }
       : { ...initial, whileInView: "visible", viewport: { once, amount } };
-
-  const renderedChildren = Children.map(children, (child, index) => (
-    <Child key={index} variants={itemVariants}>
-      {child}
-    </Child>
-  ));
 
   return (
     <Container
