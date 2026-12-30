@@ -57,10 +57,11 @@ ${leftText}
 \\par\\vspace{4pt}
 \\noindent{\\color{darkblue}\\rule{\\textwidth}{1.5pt}}`
   } else {
+    const headerLines = [`{\\LARGE\\textbf{\\color{darkblue}${name}}}`]
+    if (title) headerLines.push(title)
+    if (contactLine) headerLines.push(contactLine)
     headerBlock = `\\begin{center}
-{\\LARGE\\textbf{\\color{darkblue}${name}}}
-${title}
-${contactLine}
+${headerLines.join('\n')}
 \\end{center}
 \\vspace{-2pt}
 \\noindent{\\color{darkblue}\\rule{\\textwidth}{1.5pt}}`
@@ -208,11 +209,18 @@ function generateProjects(projects: ResumeData['projects']): string {
         ? `${linkParts.join(' \\quad ')}`
         : ''
 
-      return `\\small{\\textbf{${escapeLatex(proj.name)}}${roleLine}${dateLine} \\\\[0pt]
-${descLine}
-${bullets}
-${techLine} \\\\
-${linkLine}}`
+      const blocks: string[] = []
+      if (descLine) blocks.push(descLine)
+      if (bullets) blocks.push(bullets)
+
+      const footerParts: string[] = []
+      if (techLine) footerParts.push(techLine)
+      if (linkLine) footerParts.push(linkLine)
+      if (footerParts.length > 0) blocks.push(footerParts.join(' \\\\\n'))
+
+      const body = blocks.length > 0 ? ` \\\\[0pt]\n${blocks.join('\n\n')}` : ''
+
+      return `\\small{\\textbf{${escapeLatex(proj.name)}}${roleLine}${dateLine}${body}}`
     })
     .join('\n\n\\vspace{3pt}\n')
 
