@@ -208,16 +208,16 @@ function generateExperience(experience: ResumeData['experience']): string {
     .map((exp) => {
       const dateRange = formatDateRange(exp.startDate, exp.endDate, exp.current)
       const loc = exp.location ? ` | ${escapeLatex(exp.location)}` : ''
+      const locationContent = `${dateRange}${loc}`
+      const locationLine = locationContent.trim() ? `\\location{${locationContent}}\n` : ''
       const bullets = generateBulletPoints(exp.bulletPoints)
+      const bulletBlock = bullets
+        ? `\\sectionsep\n\\begin{tightemize}\n${bullets.split('\n').filter(l => l.trim().startsWith('\\item')).join('\n')}\n\\end{tightemize}\n\\sectionsep`
+        : '\\sectionsep'
 
       return `\\runsubsection{${escapeLatex(exp.company)}}
 \\descript{| ${escapeLatex(exp.position)}}
-\\location{${dateRange}${loc}}
-\\sectionsep
-\\begin{tightemize}
-${bullets ? bullets.split('\n').filter(l => l.trim().startsWith('\\item')).join('\n') : ''}
-\\end{tightemize}
-\\sectionsep`
+${locationLine}${bulletBlock}`
     })
     .join('\n')
 
@@ -239,15 +239,18 @@ function generateProjects(projects: ResumeData['projects']): string {
       const urlPart = urlIcons ? ` \\hspace{4pt}\\textcolor{subheadings}{${urlIcons}}` : ''
       const dateStr = proj.duration || ''
       const bullets = generateBulletPoints(proj.bulletPoints)
+      const bulletBlock = bullets
+        ? `\n\\begin{tightemize}\n${bullets.split('\n').filter(l => l.trim().startsWith('\\item')).join('\n')}\n\\end{tightemize}`
+        : ''
 
       const descStr = proj.description ? `\\leavevmode\\\\\n${escapeLatex(proj.description)}` : ''
+      const descSpacing = proj.description
+        ? '\\par\\vspace*{3pt}'
+        : (bulletBlock ? '\\sectionsep' : '')
 
       return `\\runsubsection{${escapeLatex(proj.name)}}{\\color{subheadings}\\fontsize{10}{12pt}\\selectfont${techLabel}${urlPart}} \\hfill {\\color{headings}\\fontsize{9}{12pt}\\selectfont${escapeLatex(dateStr)}}\\normalfont
 {\\color{headings}\\fontsize{9}{12pt}\\selectfont${descStr}
-${proj.description ? '\\par\\vspace*{3pt}' : '\\sectionsep'}
-\\begin{tightemize}
-${bullets ? bullets.split('\n').filter(l => l.trim().startsWith('\\item')).join('\n') : ''}
-\\end{tightemize}}
+${descSpacing}${bulletBlock}}
 \\sectionsep`
     })
     .join('\n')
@@ -259,11 +262,15 @@ ${items}`
 function generateSkills(skills: ResumeData['skills']): string {
   if (skills.length === 0) return ''
   const items = skills
-    .map((cat) => `\\subsection{${escapeLatex(cat.name)}}
+    .map((cat) => {
+      const skillsLine = cat.skills.length > 0
+        ? `{\\fontsize{10}{12pt}\\selectfont ${cat.skills.map(s => escapeLatex(s)).join(' \\textbullet{} ')}} \\\\\n\\sectionsep`
+        : ''
+      return `\\subsection{${escapeLatex(cat.name)}}
 \\sectionsep
-{\\fontsize{10}{12pt}\\selectfont ${cat.skills.map(s => escapeLatex(s)).join(' \\textbullet{} ')}} \\\\
-\\sectionsep
-\\sectionsep`)
+${skillsLine}
+\\sectionsep`
+    })
     .join('\n')
 
   return `\\section{Skills}
@@ -278,11 +285,12 @@ function generateEducation(education: ResumeData['education']): string {
         ? `${escapeLatex(edu.degree)} in ${escapeLatex(edu.specialization)}`
         : escapeLatex(edu.degree)
       const dateRange = formatDateRange(edu.startDate, edu.endDate, false)
+      const degreeBlock = degreeLine.trim() ? `\\descript{${degreeLine}}\n` : ''
+      const locationBlock = dateRange.trim() ? `\\location{${dateRange}}\n` : ''
       const cgpaLine = edu.cgpa ? `\n\\location{ Cum. GPA: ${escapeLatex(edu.cgpa)} }` : ''
 
       return `\\subsection{${escapeLatex(edu.institution || 'Institution')}}
-\\descript{${degreeLine}}
-\\location{${dateRange}}${cgpaLine}
+${degreeBlock}${locationBlock}${cgpaLine}
 
 \\sectionsep`
     })
