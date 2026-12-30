@@ -212,7 +212,7 @@ function generateProjects(projects: ResumeData['projects']): string {
       if (links.length > 0) bullets.push(links.join(' $|$ '))
       
       const bulletBlock = bullets.length > 0
-        ? `\\resumeItemListStart\n${bullets.map((b) => `\\resumeItem{${b}}`).join('\n')}\n\\resumeItemListEnd`
+        ? `${proj.description ? `\\vspace{-9pt}\n` : ''}\\resumeItemListStart\n${bullets.map((b) => `\\resumeItem{${b}}`).join('\n')}\n\\resumeItemListEnd`
         : ''
 
       return `\\resumeProjectHeading
