@@ -203,7 +203,7 @@ function generateProjects(projects: ResumeData['projects']): string {
         : ''
       const bullets = proj.bulletPoints.filter((b): b is string => !!b && b.trim() !== '').map((b) => escapeLatex(b))
       const description = proj.description
-        ? `\n\\par\\vspace{8pt}{\\noindent ${escapeLatex(proj.description)}\\par}`
+        ? `\n\\par\\vspace{3pt}{\\noindent ${escapeLatex(proj.description)}\\par}`
         : ''
       
       const links = []
