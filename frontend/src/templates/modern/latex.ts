@@ -202,8 +202,9 @@ function generateProjects(projects: ResumeData['projects']): string {
         ? ` $|$ \\emph{${escapeLatex(proj.technologies.join(', '))}}`
         : ''
       const bullets = proj.bulletPoints.filter((b): b is string => !!b && b.trim() !== '').map((b) => escapeLatex(b))
-      
-      if (proj.description) bullets.unshift(escapeLatex(proj.description))
+      const description = proj.description
+        ? `\n\\par\\vspace{-9pt}{\\noindent ${escapeLatex(proj.description)}\\par}`
+        : ''
       
       const links = []
       if (proj.githubUrl) links.push(`\\href{${escapeLatex(proj.githubUrl)}}{\\underline{GitHub}}`)
@@ -215,7 +216,7 @@ function generateProjects(projects: ResumeData['projects']): string {
         : ''
 
       return `\\resumeProjectHeading
-{\\titleItem{${escapeLatex(proj.name)}}${techTag}}{${escapeLatex(proj.duration || '')}}
+{\\titleItem{${escapeLatex(proj.name)}}${techTag}}{${escapeLatex(proj.duration || '')}}${description}
 ${bulletBlock}`
     })
     .join('\n\n')
