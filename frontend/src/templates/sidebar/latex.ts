@@ -226,21 +226,26 @@ function generateProjects(projects: ResumeData['projects']): string {
     .map((proj) => {
       const dateLine = proj.duration ? ` \\hfill \\small ${escapeLatex(proj.duration)}` : ''
       const roleLine = proj.role ? `\n\\textit{${escapeLatex(proj.role)}}` : ''
-      const descLine = proj.description ? `${escapeLatex(proj.description)}` : ''
       const bullets = generateBulletPoints(proj.bulletPoints)
       const techLine =
         proj.technologies.length > 0
-          ? `\n\\textbf{Tech:} \\small ${escapeLatex(proj.technologies.join(', '))}`
+          ? `\\textbf{Tech:} \\small ${escapeLatex(proj.technologies.join(', '))}`
           : ''
       const links: string[] = []
       if (proj.githubUrl) links.push(`GitHub: \\url{${proj.githubUrl}}`)
       if (proj.liveDemoUrl) links.push(`Live: \\url{${proj.liveDemoUrl}}`)
       const linkLine = links.length > 0
-        ? `\\\\\n\\small ${links.join(' \\quad ')}`
+        ? `\\par\\vspace{1pt}{\\small ${links.join(' \\quad ')}}`
         : ''
+      const blocks = [
+        proj.description ? escapeLatex(proj.description) : '',
+        bullets,
+        techLine,
+        linkLine,
+      ].filter(Boolean)
 
       return `\\textbf{${escapeLatex(proj.name)}}${roleLine}${dateLine} \\\\
-${descLine}${bullets}${techLine}${linkLine}`
+${blocks.join('\n')}`
     })
     .join('\n\n\\vspace{6pt}\n')
 
