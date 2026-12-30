@@ -54,7 +54,7 @@ function section(title: string, content: string): string {
   const chars = Array.from(title.toLocaleUpperCase())
   const first = escapeLatex(chars[0] ?? '')
   const rest = escapeLatex(chars.slice(1).join(''))
-  return `\\section*{{\\fontsize{9.5}{10}\\selectfont ${first}}${rest}}\n${content}`
+  return `\\section*{{\\fontsize{9.5}{10}\\selectfont ${first}}${rest}}\n${content}\n\\par`
 }
 
 function date(value: string): string {
@@ -83,7 +83,7 @@ function generateSection(type: string, resume: ResumeData): string {
         const range = dateRange(item.startDate, item.endDate, item.current)
         const bullets = generateBulletPoints(item.bulletPoints)
         return `\\textbf{${escapeLatex(item.position)}}${date(range)}${item.company ? `\\\\\\textit{${escapeLatex(item.company)}}` : ''}${item.location ? `\\hfill\\textit{${escapeLatex(item.location)}}` : ''}${bullets ? `\n${bullets}` : ''}`
-      }).join('\\vspace{3pt}\n'))
+      }).join('\\par\\vspace{3pt}\n'))
     case 'skills':
       return section('Skills', resume.skills.map((item) => `\\textbf{${escapeLatex(item.name)}:} ${escapeLatex(item.skills.join(', '))}`).join('\\\\\n'))
     case 'projects':
@@ -100,13 +100,13 @@ function generateSection(type: string, resume: ResumeData): string {
           item.description ? escapeLatex(item.description) : '',
         ].filter(Boolean).join('\\\\\n')
         return `${heading}${body ? `\n${body}` : ''}${bullets ? `\n${bullets}` : ''}`
-      }).join('\\vspace{3pt}\n'))
+      }).join('\\par\\vspace{3pt}\n'))
     case 'education':
       return section('Education', resume.education.map((item) => {
         const degree = item.specialization ? `${item.degree} in ${item.specialization}` : item.degree
         const range = dateRange(item.startDate, item.endDate, false)
         return `\\textbf{${escapeLatex(degree)}}${date(range)}\\\\${escapeLatex(item.institution)}${item.cgpa ? `\\hfill GPA: ${escapeLatex(item.cgpa)}` : ''}${item.description ? `\\\\${escapeLatex(item.description)}` : ''}`
-      }).join('\\vspace{2pt}\n'))
+      }).join('\\par\\vspace{2pt}\n'))
     case 'certifications':
       return section('Certifications', resume.certifications.map((item) => {
         const issuer = item.issuer ? ` \\textendash{} \\textit{${escapeLatex(item.issuer)}}` : ''
@@ -114,7 +114,7 @@ function generateSection(type: string, resume: ResumeData): string {
         return `\\textbf{${escapeLatex(item.name)}}${issuer}${urlIcon}${date(item.date)}`
       }).join('\\\\\n'))
     case 'achievements':
-      return section('Achievements', resume.achievements.map((item) => `\\textbf{${escapeLatex(item.title)}}${date(item.date || '')}${item.description ? `\\\\${escapeLatex(item.description)}` : ''}`).join('\\vspace{2pt}\n'))
+      return section('Achievements', resume.achievements.map((item) => `\\textbf{${escapeLatex(item.title)}}${date(item.date || '')}${item.description ? `\\\\${escapeLatex(item.description)}` : ''}`).join('\\par\\vspace{2pt}\n'))
     case 'publications':
       return section('Publications', resume.publications.map((item) => {
         const titleWidth = item.date ? `\\dimexpr\\textwidth-7em\\relax` : `\\textwidth`
