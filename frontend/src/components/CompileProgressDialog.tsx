@@ -550,7 +550,7 @@ export function CompileProgressDialog({
                 exit={reduce ? undefined : { opacity: 0 }}
                 transition={{ duration: DURATION.base, ease: EASE_OUT }}
               >
-                <p className="line-clamp-2 wrap-break-word font-mono text-[11px] leading-relaxed text-destructive">
+                <p className="max-h-32 overflow-y-auto whitespace-pre-wrap wrap-break-word font-mono text-[11px] leading-relaxed text-destructive">
                   {errorMessage}
                 </p>
               </m.div>

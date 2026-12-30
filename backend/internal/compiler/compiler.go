@@ -93,8 +93,8 @@ func Compile(ctx context.Context, latex string, profileImageBase64 string) (*Com
 
 	if err != nil {
 		errMsg := fmt.Sprintf("compilation failed: %v", err)
-		if len(output) > 0 {
-			errMsg = fmt.Sprintf("%s\n%s", errMsg, string(output))
+		if summary := summarizeTectonicOutput(string(output)); summary != "" {
+			errMsg = fmt.Sprintf("%s\n%s", errMsg, summary)
 		}
 		return &CompileResult{
 			Success: false,
@@ -123,6 +123,51 @@ func Cleanup(tempDir string) {
 	if tempDir != "" {
 		os.RemoveAll(tempDir)
 	}
+}
+
+// summarizeTectonicOutput extracts the fatal error lines from Tectonic's
+// output so callers see the real cause instead of a leading warning.
+func summarizeTectonicOutput(output string) string {
+	lines := strings.Split(output, "\n")
+
+	var errors []string
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "error:") {
+			errors = append(errors, trimmed)
+		}
+	}
+	if len(errors) > 1 {
+		// Drop Tectonic's generic trailing "halted on ..." line.
+		filtered := errors[:0]
+		for _, e := range errors {
+			if !strings.Contains(e, "halted on potentially-recoverable error") {
+				filtered = append(filtered, e)
+			}
+		}
+		if len(filtered) > 0 {
+			errors = filtered
+		}
+	}
+	if len(errors) > 0 {
+		return strings.Join(errors, "\n")
+	}
+
+	// No explicit "error:" line: drop warnings/notes and keep whatever is left.
+	var kept []string
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" ||
+			strings.HasPrefix(trimmed, "warning:") ||
+			strings.HasPrefix(trimmed, "note:") {
+			continue
+		}
+		kept = append(kept, trimmed)
+	}
+	if len(kept) > 0 {
+		return strings.Join(kept, "\n")
+	}
+	return strings.TrimSpace(output)
 }
 
 func CompileWithProgress(ctx context.Context, latex string, profileImageBase64 string, events chan<- CompileEvent) (*CompileResult, error) {
@@ -262,8 +307,8 @@ func CompileWithProgress(ctx context.Context, latex string, profileImageBase64 s
 			return nil, ctx.Err()
 		}
 		errMsg := fmt.Sprintf("compilation failed: %v", err)
-		if stderrOutput.Len() > 0 {
-			errMsg = fmt.Sprintf("%s\n%s", errMsg, stderrOutput.String())
+		if summary := summarizeTectonicOutput(stderrOutput.String()); summary != "" {
+			errMsg = fmt.Sprintf("%s\n%s", errMsg, summary)
 		}
 		sendEvent(CompileEvent{Step: "error", Message: errMsg})
 		return &CompileResult{
