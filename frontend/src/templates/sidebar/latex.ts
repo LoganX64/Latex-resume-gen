@@ -41,7 +41,13 @@ function buildSidebarDocument(
   sidebar: string,
   main: string
 ): string {
-  const name = escapeLatex(personalInfo.fullName || 'Your Name')
+  const rawName = personalInfo.fullName || 'Your Name'
+  const name = escapeLatex(rawName)
+  const longestNameWord = escapeLatex(
+    rawName
+      .split(/\s+/)
+      .reduce((longest, word) => (word.length > longest.length ? word : longest), '')
+  )
   const title = personalInfo.professionalTitle
     ? `\\\\[1pt]{\\small\\textit{${escapeLatex(personalInfo.professionalTitle)}}}`
     : ''
@@ -119,18 +125,34 @@ function buildSidebarDocument(
 \\raggedright
 \\leftskip=22.8pt \\rightskip=13.2pt plus 1fil
 
-\\noindent\\begin{minipage}{\\sidebarcontentwidth}
+{\\leftskip=0pt \\rightskip=0pt
+\\noindent\\hspace*{8pt}\\begin{minipage}{\\dimexpr\\linewidth-16pt\\relax}
 \\begin{center}
 ${photoBlock}
 \\settowidth{\\dimen0}{\\Large\\textbf{${name}}}%
 \\ifdim\\dimen0>\\linewidth
-  \\resizebox{\\linewidth}{!}{\\Large\\textbf{${name}}}
+  \\settowidth{\\dimen1}{\\fontsize{13}{15}\\selectfont\\textbf{${longestNameWord}}}%
+  \\ifdim\\dimen1>\\linewidth
+    \\settowidth{\\dimen2}{\\large\\textbf{${longestNameWord}}}%
+    \\ifdim\\dimen2>\\linewidth
+      \\settowidth{\\dimen3}{\\normalsize\\textbf{${longestNameWord}}}%
+      \\ifdim\\dimen3>\\linewidth
+        \\resizebox{\\linewidth}{!}{\\Large\\textbf{${name}}}
+      \\else
+        {\\normalsize\\textbf{${name}}}
+      \\fi
+    \\else
+      {\\large\\textbf{${name}}}
+    \\fi
+  \\else
+    {\\fontsize{13}{15}\\selectfont\\textbf{${name}}}
+  \\fi
 \\else
   {\\Large\\textbf{${name}}}
 \\fi
 ${title}
 \\end{center}
-\\end{minipage}\\par
+\\end{minipage}\\par}
 
 ${contactBlock}
 
@@ -305,10 +327,12 @@ function generateSidebarLanguages(languages: ResumeData['languages']): string {
   if (languages.length === 0) return ''
   const items = languages
     .map((lang) => {
-      const proficiency = lang.proficiency ? `\\\\{\\scriptsize ${escapeLatex(lang.proficiency)}}` : ''
-      return `{\\scriptsize \\textbf{${escapeLatex(lang.name)}}${proficiency}}`
+      const proficiency = lang.proficiency
+        ? `\\hfill{\\color{sidebartext!75!sidebar}${escapeLatex(lang.proficiency)}}`
+        : ''
+      return `{\\small\\textbf{${escapeLatex(lang.name)}}${proficiency}}`
     })
-    .join('\\\\[0pt]\n')
+    .join('\\\\[1pt]\n')
 
   return `\\sidebarsection{Languages}
 ${items}\\\\[0pt]`
