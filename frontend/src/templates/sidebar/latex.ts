@@ -66,6 +66,8 @@ function buildSidebarDocument(
 \\usepackage{graphicx}
 \\usepackage{calc}
 \\usepackage{fontawesome}
+\\usepackage{paracol}
+\\usepackage{eso-pic}
 
 \\pagestyle{empty}
 \\setlength{\\parindent}{0pt}
@@ -78,7 +80,7 @@ function buildSidebarDocument(
 \\geometry{
   top=0.3in,
   bottom=0.3in,
-  left=0.15in,
+  left=0in,
   right=0.25in,
 }
 
@@ -98,17 +100,20 @@ function buildSidebarDocument(
   \\textcolor{sidebartext!50}{\\rule{\\dimexpr\\linewidth-\\leftskip-\\rightskip-4pt}{0.4pt}}\\\\[0pt]
 }
 
+\\columnratio{0.3087}
+\\setlength{\\columnsep}{6pt}
+
+\\AddToShipoutPictureBG{%
+  \\AtPageLowerLeft{\\color{sidebar}\\rule{\\dimexpr5.8cm+12pt\\relax}{\\paperheight}}%
+}
+
 \\begin{document}
 
-\\begin{tikzpicture}[remember picture, overlay]
-  \\fill[sidebar] (current page.north west) rectangle ([xshift=5.8cm+12pt]current page.south west);
-\\end{tikzpicture}%
-
-\\begin{minipage}[t]{5.8cm}
+\\begin{paracol}{2}
+\\vspace*{0.3in}
+\\begingroup
 \\color{sidebartext}
-\\leftskip=12pt \\rightskip=12pt
-
-\\vspace{0.3in}
+\\leftskip=22.8pt \\rightskip=13.2pt
 
 \\begin{center}
 ${photoBlock}
@@ -119,17 +124,14 @@ ${title}
 ${contactBlock}
 
 ${sidebar}
+\\par\\endgroup
 
-\\end{minipage}%
-\\hfill%
-\\begin{minipage}[t]{\\dimexpr\\paperwidth-5.8cm-36pt}
-
-\\vspace{0.3in}
-\\hspace{24pt}
+\\switchcolumn
+\\vspace*{0.3in}
+\\color{black}
 
 ${main}
-
-\\end{minipage}
+\\end{paracol}
 
 \\end{document}`
 }
