@@ -47,7 +47,7 @@ function buildSidebarDocument(
     : ''
 
   const contactBlock = personalInfo.email || personalInfo.phone || personalInfo.location || personalInfo.linkedin || personalInfo.github || personalInfo.website
-    ? `\\begingroup\\hypersetup{urlcolor=sidebartext}\n${buildSidebarContactBlock(personalInfo)}\n\\endgroup`
+    ? `\\begingroup\\urlstyle{same}\\hypersetup{urlcolor=sidebartext}\n${buildSidebarContactBlock(personalInfo)}\\par\n\\endgroup`
     : ''
 
   const photoBlock = personalInfo.profileImage
@@ -97,11 +97,13 @@ function buildSidebarDocument(
 
 \\newcommand{\\sidebarsection}[1]{%
   \\noindent{\\textbf{\\color{sidebartext}\\normalsize\\MakeUppercase{#1}}}\\\\[-\\baselineskip+3pt]
-  \\textcolor{sidebartext!50}{\\rule{\\dimexpr\\linewidth-\\leftskip-\\rightskip-4pt}{0.4pt}}\\\\[0pt]
+  \\textcolor{sidebartext!50}{\\rule{\\dimexpr\\sidebarcontentwidth-4pt\\relax}{0.4pt}}\\\\[0pt]
 }
 
 \\columnratio{0.3087}
 \\setlength{\\columnsep}{6pt}
+
+\\newlength{\\sidebarcontentwidth}
 
 \\AddToShipoutPictureBG{%
   \\AtPageLowerLeft{\\color{sidebar}\\rule{\\dimexpr5.8cm+12pt\\relax}{\\paperheight}}%
@@ -113,13 +115,22 @@ function buildSidebarDocument(
 \\vspace*{0.3in}
 \\begingroup
 \\color{sidebartext}
-\\leftskip=22.8pt \\rightskip=13.2pt
+\\setlength{\\sidebarcontentwidth}{\\dimexpr\\linewidth-36pt\\relax}
+\\raggedright
+\\leftskip=22.8pt \\rightskip=13.2pt plus 1fil
 
+\\noindent\\begin{minipage}{\\sidebarcontentwidth}
 \\begin{center}
 ${photoBlock}
-{\\Large\\textbf{${name}}}
+\\settowidth{\\dimen0}{\\Large\\textbf{${name}}}%
+\\ifdim\\dimen0>\\linewidth
+  \\resizebox{\\linewidth}{!}{\\Large\\textbf{${name}}}
+\\else
+  {\\Large\\textbf{${name}}}
+\\fi
 ${title}
 \\end{center}
+\\end{minipage}\\par
 
 ${contactBlock}
 
@@ -136,26 +147,30 @@ ${main}
 \\end{document}`
 }
 
+function withProtocol(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`
+}
+
 function buildSidebarContactBlock(personalInfo: ResumeData['personalInfo']): string {
   const items: string[] = []
 
   if (personalInfo.email) {
-    items.push(`\\mbox{\\faEnvelope\\ \\href{mailto:${personalInfo.email}}{${escapeLatex(personalInfo.email)}}}`)
+    items.push(`\\faEnvelope\\ \\href{mailto:${personalInfo.email}}{\\nolinkurl{${personalInfo.email}}}`)
   }
   if (personalInfo.phone) {
-    items.push(`\\mbox{\\faPhone\\ ${escapeLatex(personalInfo.phone)}}`)
+    items.push(`\\faPhone\\ ${escapeLatex(personalInfo.phone)}`)
   }
   if (personalInfo.location) {
-    items.push(`\\mbox{\\faMapMarker\\ ${escapeLatex(personalInfo.location)}}`)
+    items.push(`\\faMapMarker\\ ${escapeLatex(personalInfo.location)}`)
   }
   if (personalInfo.linkedin) {
-    items.push(`\\mbox{\\faLinkedin\\ \\href{https://${personalInfo.linkedin}}{${escapeLatex(personalInfo.linkedin)}}}`)
+    items.push(`\\faLinkedin\\ \\href{${withProtocol(personalInfo.linkedin)}}{\\nolinkurl{${personalInfo.linkedin}}}`)
   }
   if (personalInfo.github) {
-    items.push(`\\mbox{\\faGithub\\ \\href{https://${personalInfo.github}}{${escapeLatex(personalInfo.github)}}}`)
+    items.push(`\\faGithub\\ \\href{${withProtocol(personalInfo.github)}}{\\nolinkurl{${personalInfo.github}}}`)
   }
   if (personalInfo.website) {
-    items.push(`\\mbox{\\faGlobe\\ \\href{https://${personalInfo.website}}{${escapeLatex(personalInfo.website)}}}`)
+    items.push(`\\faGlobe\\ \\href{${withProtocol(personalInfo.website)}}{\\nolinkurl{${personalInfo.website}}}`)
   }
 
   if (items.length === 0) return ''
