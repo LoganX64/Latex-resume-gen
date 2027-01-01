@@ -317,3 +317,25 @@ html::-webkit-scrollbar {
     var(--primary)
   );
 }
+
+/* Profile photo cropper (react-image-crop) */
+.ReactCrop.crop-canvas {
+  --rc-border-color: oklch(1 0 0 / 0.9);
+  --rc-drag-handle-bg-colour: var(--primary);
+  --rc-drag-handle-size: 11px;
+  --rc-drag-bar-size: 10px;
+  --rc-focus-color: var(--primary);
+  line-height: 0;
+  user-select: none;
+}
+
+.ReactCrop.crop-canvas .ReactCrop__crop-selection {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+}
+
+.ReactCrop.crop-canvas .ReactCrop__drag-handle {
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
